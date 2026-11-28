@@ -37,15 +37,18 @@ jobs:
           push: true
           tags: ${{ env.IMAGE }}:${{ github.ref_name }}
       - name: Build infrastructure-components.yaml with the image by digest
+        # name:tag@digest, not name@digest: Rancher Turtles (default-registry
+        # rewrite) refuses an image without a tag in a fetched manifest.
         env:
           DIGEST: ${{ steps.image.outputs.digest }}
+          TAG: ${{ github.ref_name }}
         run: |
           make kustomize
           cd config/default
-          ../../bin/kustomize edit set image "${IMAGE}=${IMAGE}@${DIGEST}"
+          ../../bin/kustomize edit set image "${IMAGE}=${IMAGE}:${TAG}@${DIGEST}"
           cd ../..
           bin/kustomize build config/default > infrastructure-components.yaml
-          grep -q "${IMAGE}@${DIGEST}" infrastructure-components.yaml
+          grep -q "${IMAGE}:${TAG}@${DIGEST}" infrastructure-components.yaml
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}

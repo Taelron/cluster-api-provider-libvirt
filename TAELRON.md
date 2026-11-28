@@ -12,8 +12,9 @@ What differs from upstream:
   and SUSE Linux Micro 6 need x86-64-v2 and do not boot.
 - **Image and release:** `ghcr.io/taelron/cluster-api-provider-libvirt`,
   built by `.github/workflows/release.yml` on a tag `v<upstream>-taelron.<n>`.
-  The release carries `infrastructure-components.yaml`, with the image pinned
-  by digest, and `metadata.yaml`.
+  The release carries `infrastructure-components.yaml`, with the image as
+  `name:tag@digest` (Rancher Turtles refuses a fetched image without a tag),
+  and `metadata.yaml`.
 - **Checks on every pull request:** `.github/workflows/build.yml`.
 
 Releasing: tag `main`, for example `v0.2.1-taelron.1`, and push the tag.
