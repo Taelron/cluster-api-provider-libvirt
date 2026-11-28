@@ -10,6 +10,8 @@ What differs from upstream:
 - **VM CPU in `host-passthrough` mode** (`internal/libvirtclient`). Without a
   `<cpu>` element QEMU gives the guest an x86-64-v1 CPU; openSUSE Leap Micro 6
   and SUSE Linux Micro 6 need x86-64-v2 and do not boot.
+- **Domains autostart** (`internal/libvirtclient`): libvirt starts each VM
+  again when it starts, so a cluster comes back after its host was stopped.
 - **Image and release:** `ghcr.io/taelron/cluster-api-provider-libvirt`,
   built by `.github/workflows/release.yml` on a tag `v<upstream>-taelron.<n>`.
   The release carries `infrastructure-components.yaml`, with the image as
