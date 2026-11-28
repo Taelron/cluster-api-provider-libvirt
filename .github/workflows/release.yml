@@ -1,0 +1,56 @@
+# A tag v* (for example v0.2.1-taelron.1) builds the image to GHCR and
+# publishes a GitHub Release with infrastructure-components.yaml, its image
+# pinned by digest, and metadata.yaml: what Rancher Turtles' CAPIProvider
+# fetches.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  packages: write
+
+env:
+  IMAGE: ghcr.io/taelron/cluster-api-provider-libvirt
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.ref_name }}
+      - name: Build infrastructure-components.yaml with the image by digest
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          make kustomize
+          cd config/default
+          ../../bin/kustomize edit set image "${IMAGE}=${IMAGE}@${DIGEST}"
+          cd ../..
+          bin/kustomize build config/default > infrastructure-components.yaml
+          grep -q "${IMAGE}@${DIGEST}" infrastructure-components.yaml
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: >-
+          gh release create "$TAG" infrastructure-components.yaml metadata.yaml
+          --title "$TAG" --notes "Image ${IMAGE}@${DIGEST}"

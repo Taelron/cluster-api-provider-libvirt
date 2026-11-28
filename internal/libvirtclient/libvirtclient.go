@@ -201,6 +201,7 @@ func (vm *LibvirtClientMachine) Create() error {
   <name>%s</name>
   <memory unit='MiB'>%d</memory>
   <vcpu>%d</vcpu>
+  <cpu mode='host-passthrough'/>
   <os>
     <type arch='x86_64'>hvm</type>
     <boot dev='hd'/>
