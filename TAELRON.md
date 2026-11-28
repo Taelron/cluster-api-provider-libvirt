@@ -12,6 +12,10 @@ What differs from upstream:
   and SUSE Linux Micro 6 need x86-64-v2 and do not boot.
 - **Domains autostart** (`internal/libvirtclient`): libvirt starts each VM
   again when it starts, so a cluster comes back after its host was stopped.
+- **ACPI and APIC** (`internal/libvirtclient`): the domain has
+  `<features><acpi/><apic/></features>`, so the guest sees a power button
+  and `virsh shutdown` stops it cleanly. Without it the host's
+  libvirt-guests could only wait, then the VM was killed at every host stop.
 - **Image and release:** `ghcr.io/taelron/cluster-api-provider-libvirt`,
   built by `.github/workflows/release.yml` on a tag `v<upstream>-taelron.<n>`.
   The release carries `infrastructure-components.yaml`, with the image as
