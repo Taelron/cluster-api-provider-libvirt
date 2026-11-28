@@ -239,6 +239,12 @@ func (vm *LibvirtClientMachine) Create() error {
 		return err
 	}
 
+	// Taelron: start the VM again when libvirt starts, so a cluster comes back
+	// after its host was stopped (the platform's host stops every night).
+	if err := vm.client.DomainSetAutostart(domain, 1); err != nil {
+		return err
+	}
+
 	if err := vm.client.DomainCreate(domain); err != nil {
 		return err
 	}
