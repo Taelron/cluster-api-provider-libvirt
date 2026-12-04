@@ -44,7 +44,18 @@ func (vm *LibvirtClientMachine) openClient() error {
 		return fmt.Errorf("failed to parse libvirt URI: %v", err)
 	}
 
-	vm.client, err = libvirt.ConnectToURI(urlParsed)
+	// A libssh URI goes through sshDialer, which closes its SSH session on
+	// Disconnect (go-libvirt's own dialer leaves it open).
+	dialer, err := sshDialerForURI(urlParsed)
+	if err != nil {
+		return fmt.Errorf("failed to connect to libvirt: %v", err)
+	}
+	if dialer != nil {
+		vm.client = libvirt.NewWithDialer(dialer)
+		err = vm.client.ConnectToURI(libvirt.RemoteURI(urlParsed))
+	} else {
+		vm.client, err = libvirt.ConnectToURI(urlParsed)
+	}
 	if err != nil {
 		return fmt.Errorf("failed to connect to libvirt: %v", err)
 	}

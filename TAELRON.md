@@ -16,6 +16,11 @@ What differs from upstream:
   `<features><acpi/><apic/></features>`, so the guest sees a power button
   and `virsh shutdown` stops it cleanly. Without it the host's
   libvirt-guests could only wait, then the VM was killed at every host stop.
+- **SSH sessions closed** (`internal/libvirtclient/sshdialer.go`): for a
+  `qemu+libssh` URI with a key file, the provider uses its own dialer. go-libvirt's
+  dialer closes the channel to libvirt's socket but never the SSH session
+  under it, so every libvirt call left an `sshd-session` on the host (307
+  after 4.5 hours, 2.5 GB). Any other URI still uses go-libvirt's dialer.
 - **Image and release:** `ghcr.io/taelron/cluster-api-provider-libvirt`,
   built by `.github/workflows/release.yml` on a tag `v<upstream>-taelron.<n>`.
   The release carries `infrastructure-components.yaml`, with the image as
