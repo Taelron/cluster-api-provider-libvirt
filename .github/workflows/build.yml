@@ -1,6 +1,5 @@
-# Every pull request: the manager builds, vets, the libvirt client's tests
-# pass and its image builds. Nothing is
-# pushed.
+# Every pull request: the manager builds and vets, the libvirt client's tests
+# pass, and its image builds. Nothing is pushed.
 name: build
 
 on:
